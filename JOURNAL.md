@@ -28,3 +28,8 @@
 - **Did**: Added `apps/landing` (Vite+TS, tokenized Scandinavian layout, animated SVG flow, proof/constraints/build sections, reduced-motion support).
 - **Verification**: `pnpm --filter @edgebridge/landing check` pass; `pnpm -r --if-present run check` pass.
 - **Next**: create/push git repo; live smoke proof still needs browser + Brave key.
+
+## 2026-12-03 — Minimum demo doc
+
+- **Did**: Added `docs/minimum-good-demo.md` capturing PoC scope, gateway contrast, target UX, and narrative.
+- **Verification**: file written; git status/push pending.
