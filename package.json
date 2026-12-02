@@ -1,0 +1,16 @@
+{
+  "name": "edgebridge-thin-vertical",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "check": "pnpm -r --if-present run check",
+    "test": "pnpm -r --if-present run test",
+    "build": "pnpm -r --if-present run build",
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "lint": "pnpm -r --if-present run lint",
+    "dev:relay": "pnpm --filter @edgebridge/relay dev",
+    "dev:smoke": "pnpm --filter @edgebridge/smoke dev"
+  }
+}
