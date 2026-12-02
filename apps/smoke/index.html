@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>edgebridge smoke</title>
+  </head>
+  <body>
+    <main class="app">
+      <header class="header">
+        <p class="eyebrow">edgebridge / thin vertical</p>
+        <h1>local model, live web, visible proof</h1>
+        <p class="lede">a small smoke surface for browser inference, tool calls, and relay evidence.</p>
+      </header>
+
+      <section class="panel controls" aria-labelledby="controls-title">
+        <h2 id="controls-title">controls</h2>
+        <div class="row">
+          <button id="init-btn" class="btn primary" type="button">initialize model</button>
+          <div class="status-pill" id="backend-pill">backend: unknown</div>
+        </div>
+        <label class="field" for="prompt">
+          <span>prompt</span>
+          <textarea id="prompt" rows="4" spellcheck="false">what is the current temperature in prague?</textarea>
+        </label>
+        <div class="row">
+          <button id="ask-btn" class="btn" type="button" disabled>ask</button>
+          <button id="sample-static" class="btn ghost" type="button">use static sample</button>
+          <button id="sample-live" class="btn ghost" type="button">use live sample</button>
+        </div>
+        <p id="status" class="status" role="status" aria-live="polite">idle</p>
+      </section>
+
+      <section class="panel result" aria-labelledby="result-title">
+        <h2 id="result-title">result</h2>
+        <div id="answer" class="answer">no answer yet.</div>
+        <dl class="metrics" id="metrics"></dl>
+        <div>
+          <h3>sources</h3>
+          <ul id="sources" class="sources"><li class="muted">no sources</li></ul>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
