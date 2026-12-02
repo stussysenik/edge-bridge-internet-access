@@ -22,3 +22,9 @@
 - **Smoke**: Added token-only/lowercase/accessible Vite smoke UI with live telemetry (backend/cache/model/tool/total/tok/s/sources). Build passes; JS chunk large due WebLLM.
 - **Verification**: `pnpm -r --if-present run typecheck` pass; `sdk` 6 tests pass; `relay` 3 tests pass; `smoke` build pass; `pnpm -r --if-present run check` pass.
 - **Not proven here**: Real browser WebGPU/Wasm model download, Brave key live query, T480s tok/s, Playwright E2E. Requires local browser + API key run.
+
+## 2026-12-02 — Landing page
+
+- **Did**: Added `apps/landing` (Vite+TS, tokenized Scandinavian layout, animated SVG flow, proof/constraints/build sections, reduced-motion support).
+- **Verification**: `pnpm --filter @edgebridge/landing check` pass; `pnpm -r --if-present run check` pass.
+- **Next**: create/push git repo; live smoke proof still needs browser + Brave key.
