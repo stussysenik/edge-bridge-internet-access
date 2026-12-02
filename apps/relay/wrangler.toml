@@ -1,0 +1,6 @@
+name = "edgebridge-relay"
+main = "src/index.ts"
+compatibility_date = "2026-05-01"
+
+[vars]
+SEARCH_PROVIDER = "brave"
