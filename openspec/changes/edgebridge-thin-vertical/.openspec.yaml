@@ -1,0 +1,13 @@
+schema: spec-driven
+created: 2026-12-02
+owner: stussysenik
+change: edgebridge-thin-vertical
+status: proposed
+constraints:
+  - explicit-state-machines
+  - ports-and-adapters
+  - strict-typescript
+  - tokens-only-ui
+  - calm-lowercase-copy
+  - wcag-accessibility
+  - check-gate
