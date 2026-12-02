@@ -1,0 +1,3 @@
+- write transparent process and solve problems with immediate proofs minimalist/essentialist
+- one binary!
+- scalable, monorepo!
