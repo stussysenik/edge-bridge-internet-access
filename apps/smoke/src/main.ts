@@ -1,21 +1,23 @@
 import "./tokens.css";
 import "./styles.css";
-import { EdgeBridgeRuntime, HttpRelayAdapter, WebLlmAdapter } from "@edgebridge/sdk";
+import { EdgeBridgeRuntime, HttpRelayAdapter, WebLlmAdapter, type RuntimeState } from "@edgebridge/sdk";
 
-const initBtn = document.querySelector<HTMLButtonElement>("#init-btn");
-const askBtn = document.querySelector<HTMLButtonElement>("#ask-btn");
-const promptEl = document.querySelector<HTMLTextAreaElement>("#prompt");
-const statusEl = document.querySelector<HTMLElement>("#status");
-const answerEl = document.querySelector<HTMLElement>("#answer");
-const metricsEl = document.querySelector<HTMLElement>("#metrics");
-const sourcesEl = document.querySelector<HTMLElement>("#sources");
-const backendPill = document.querySelector<HTMLElement>("#backend-pill");
+function mustGet<T extends Element>(selector: string): T {
+  const el = document.querySelector<T>(selector);
+  if (!el) throw new Error(`smoke ui missing required element: ${selector}`);
+  return el;
+}
+
+const initBtn = mustGet<HTMLButtonElement>("#init-btn");
+const askBtn = mustGet<HTMLButtonElement>("#ask-btn");
+const promptEl = mustGet<HTMLTextAreaElement>("#prompt");
+const statusEl = mustGet<HTMLElement>("#status");
+const answerEl = mustGet<HTMLElement>("#answer");
+const metricsEl = mustGet<HTMLElement>("#metrics");
+const sourcesEl = mustGet<HTMLElement>("#sources");
+const backendPill = mustGet<HTMLElement>("#backend-pill");
 const sampleStatic = document.querySelector<HTMLButtonElement>("#sample-static");
 const sampleLive = document.querySelector<HTMLButtonElement>("#sample-live");
-
-if (!initBtn || !askBtn || !promptEl || !statusEl || !answerEl || !metricsEl || !sourcesEl || !backendPill) {
-  throw new Error("smoke ui missing required elements");
-}
 
 const relayUrl = import.meta.env.VITE_RELAY_URL ?? "http://localhost:8787/v1/tools/search";
 const modelId = import.meta.env.VITE_MODEL_ID ?? "Qwen2.5-1.5B-Instruct-q4f16_1-MLC";
@@ -70,7 +72,7 @@ function renderSources(sources: Array<{ title: string; url: string }>): void {
   }
 }
 
-runtime.subscribe((state) => {
+runtime.subscribe((state: RuntimeState) => {
   switch (state.status) {
     case "idle":
       setStatus("idle");

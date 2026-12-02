@@ -2,18 +2,18 @@ import type { InferencePort, InferenceInitResult, InferenceProgress } from "../p
 import type { Backend, ChatMessage } from "../domain/index.js";
 import { CreateMLCEngine } from "@mlc-ai/web-llm";
 
+type InitProgressReport = { progress?: number; text?: string };
+
 interface WebLlmEngine {
   chat: { completions: { create(input: unknown): Promise<unknown> } };
 }
 
 interface WebLlmLike {
-  CreateMLCEngine: (
+  CreateMLCEngine(
     modelId: string,
-    options: {
-      initProgressCallback?: (report: { progress?: number; text?: string }) => void;
-      appConfig?: unknown;
-    },
-  ) => Promise<WebLlmEngine>;
+    engineConfig?: unknown,
+    chatOpts?: unknown,
+  ): Promise<WebLlmEngine>;
 }
 
 function toProgress(progress: number | undefined, backend: Backend): InferenceProgress {
@@ -53,24 +53,21 @@ export class WebLlmAdapter implements InferencePort {
       backend = "wasm";
     }
 
-    const appConfig = backend === "wasm" ? { useWebGPU: false } : undefined;
+    const makeConfig = (b: Backend): unknown => ({
+      initProgressCallback: (report: InitProgressReport) => {
+        onProgress(toProgress(report.progress, b));
+      },
+      ...(b === "wasm" ? { appConfig: { useWebGPU: false } } : {}),
+    });
 
     try {
-      const engine = await this.webllm.CreateMLCEngine(this.modelId, {
-        initProgressCallback: (report) => {
-          onProgress(toProgress(report.progress, backend));
-        },
-        ...(appConfig ? { appConfig } : {}),
-      });
+      const engine = await this.webllm.CreateMLCEngine(this.modelId, makeConfig(backend));
       this.engine = engine;
       this.activeBackend = backend;
     } catch (error) {
       if (preferred === "webgpu" && allowWasmFallback && backend === "webgpu") {
         backend = "wasm";
-        const engine = await this.webllm.CreateMLCEngine(this.modelId, {
-          initProgressCallback: (report) => onProgress(toProgress(report.progress, backend)),
-          appConfig: { useWebGPU: false },
-        });
+        const engine = await this.webllm.CreateMLCEngine(this.modelId, makeConfig(backend));
         this.engine = engine;
         this.activeBackend = backend;
       } else {

@@ -2,7 +2,11 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true,
-    "types": ["vite/client"]
+    "types": ["vite/client"],
+    "baseUrl": ".",
+    "paths": {
+      "@edgebridge/sdk": ["../../packages/sdk/src/index.ts"]
+    }
   },
   "include": ["src", "vite.config.ts", "index.html"]
 }
