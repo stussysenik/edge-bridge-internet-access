@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>edgebridge</title>
+    <meta name="description" content="local browser llm, live web search relay, visible proof." />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">skip to content</a>
+    <header class="site-header">
+      <div class="wrap nav-row">
+        <a class="brand" href="#top" aria-label="edgebridge home">
+          <span class="brand-mark" aria-hidden="true">eb</span>
+          <span>edgebridge</span>
+        </a>
+        <nav aria-label="primary">
+          <a href="#how">how it works</a>
+          <a href="#proof">proof</a>
+          <a href="#constraints">constraints</a>
+          <a href="#build">build now</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="chapter hero" id="top">
+        <div class="wrap hero-grid">
+          <div>
+            <p class="eyebrow">thin vertical / v0.1</p>
+            <h1>local inference. <span class="ink-2">live web proof.</span></h1>
+            <p class="lede">edgebridge runs a small llm in the browser, detects when live facts are needed, calls a narrow edge relay, and returns a grounded answer with visible telemetry.</p>
+            <div class="actions">
+              <a class="btn primary" href="#build">see the build</a>
+              <a class="btn" href="#how">read the flow</a>
+            </div>
+            <dl class="facts">
+              <div><dt>runtime</dt><dd>webgpu preferred, wasm allowed</dd></div>
+              <div><dt>relay</dt><dd>cors-safe, key-isolated search</dd></div>
+              <div><dt>proof</dt><dd>specs, tests, build, telemetry</dd></div>
+            </dl>
+          </div>
+          <figure class="visual-card">
+            <figcaption class="visual-cap">system flow / animated breakdown</figcaption>
+            <svg class="flow-svg" viewBox="0 0 720 420" role="img" aria-label="animation showing prompt going to local model, tool call to relay, web results, and grounded answer">
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="rgba(0,0,0,0.45)" />
+                </marker>
+              </defs>
+              <rect x="24" y="24" width="672" height="372" rx="8" fill="#fff" stroke="rgba(0,0,0,0.1)"/>
+              <g class="node n-prompt"><rect x="52" y="74" width="150" height="64" rx="8"/><text x="127" y="101">prompt</text><text x="127" y="121" class="sub">user asks</text></g>
+              <g class="node n-model"><rect x="282" y="58" width="156" height="96" rx="8"/><text x="360" y="92">local model</text><text x="360" y="112" class="sub">qwen 1.5b / webllm</text><text x="360" y="132" class="sub">webgpu · wasm</text></g>
+              <g class="node n-relay"><rect x="518" y="74" width="150" height="64" rx="8"/><text x="593" y="101">edge relay</text><text x="593" y="121" class="sub">/v1/tools/search</text></g>
+              <g class="node n-web"><rect x="518" y="230" width="150" height="64" rx="8"/><text x="593" y="257">web search</text><text x="593" y="277" class="sub">brave adapter</text></g>
+              <g class="node n-answer"><rect x="282" y="282" width="156" height="72" rx="8"/><text x="360" y="312">grounded answer</text><text x="360" y="332" class="sub">citations + metrics</text></g>
+
+              <path class="wire" d="M202 106 L282 106" marker-end="url(#arrow)"/>
+              <path class="wire" d="M438 106 L518 106" marker-end="url(#arrow)"/>
+              <path class="wire" d="M593 138 L593 230" marker-end="url(#arrow)"/>
+              <path class="wire" d="M518 262 L438 262 L438 318 L438 318" marker-end="url(#arrow)"/>
+              <path class="wire" d="M360 154 L360 282" marker-end="url(#arrow)"/>
+
+              <circle class="dot dot-a" r="5" cx="202" cy="106"/>
+              <circle class="dot dot-b" r="5" cx="438" cy="106"/>
+              <circle class="dot dot-c" r="5" cx="593" cy="138"/>
+              <circle class="dot dot-d" r="5" cx="518" cy="262"/>
+
+              <text x="242" y="96" class="cap">1. ask</text>
+              <text x="458" y="96" class="cap">2. tool call</text>
+              <text x="605" y="188" class="cap">3. fetch</text>
+              <text x="456" y="252" class="cap">4. results</text>
+              <text x="372" y="224" class="cap">5. synthesize</text>
+            </svg>
+            <p class="visual-note">animation shows the happy path; errors and fallback stay explicit in the state machine.</p>
+          </figure>
+        </div>
+      </section>
+
+      <section class="chapter alt" id="how">
+        <div class="wrap">
+          <p class="eyebrow">how it works</p>
+          <h2>one thin vertical, <span class="ink-2">made visible.</span></h2>
+          <p class="section-lede">the build is intentionally small: one browser runtime, one relay contract, one smoke surface. every step has a measurable output.</p>
+          <div class="steps" aria-label="build steps">
+            <article class="step"><p class="step-n">01</p><h3>probe runtime</h3><p>detect webgpu, fall back to wasm when needed, and expose backend state explicitly.</p></article>
+            <article class="step"><p class="step-n">02</p><h3>load local model</h3><p>initialize `qwen2.5-1.5b-instruct-q4f16_1-mlc` and report cold/warm load behavior.</p></article>
+            <article class="step"><p class="step-n">03</p><h3>detect tool need</h3><p>parse structured `web_search` tool calls; bypass tool for self-contained prompts.</p></article>
+            <article class="step"><p class="step-n">04</p><h3>search through relay</h3><p>browser calls worker endpoint; worker keeps api key server-side and normalizes results.</p></article>
+            <article class="step"><p class="step-n">05</p><h3>synthesize answer</h3><p>budget observations, generate grounded response, and show sources + latency + tok/s.</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter" id="proof">
+        <div class="wrap proof-grid">
+          <div>
+            <p class="eyebrow">proof</p>
+            <h2>claims are labeled, <span class="ink-2">not inflated.</span></h2>
+            <p class="section-lede">v0.1 proves the integration shape. hardware and cost claims stay measured or deferred.</p>
+            <table class="proof-table">
+              <thead><tr><th>claim</th><th>status</th><th>evidence</th></tr></thead>
+              <tbody>
+                <tr><td>local browser llm</td><td><span class="tag">direct</span></td><td>webllm model id + smoke runtime</td></tr>
+                <tr><td>webgpu on uhd 620</td><td><span class="tag">fallback-aware</span></td><td>webgpu preferred, wasm allowed</td></tr>
+                <tr><td>tool calling</td><td><span class="tag">measured</span></td><td>trigger/bypass acceptance gates</td></tr>
+                <tr><td>cors/key isolation</td><td><span class="tag">direct</span></td><td>worker relay + options/post tests</td></tr>
+                <tr><td>90% cost cut</td><td><span class="tag muted">deferred</span></td><td>needs workload baseline</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="proof-card">
+            <h3>current automated proof</h3>
+            <ul class="checklist" aria-label="automated checks">
+              <li><span class="ok" aria-hidden="true"></span><span><code>pnpm -r --if-present run typecheck</code> pass</span></li>
+              <li><span class="ok" aria-hidden="true"></span><span><code>@edgebridge/sdk</code> 6 tests pass</span></li>
+              <li><span class="ok" aria-hidden="true"></span><span><code>@edgebridge/relay</code> 3 tests pass</span></li>
+              <li><span class="ok" aria-hidden="true"></span><span><code>@edgebridge/smoke</code> build pass</span></li>
+              <li><span class="ok" aria-hidden="true"></span><span><code>openspec validate edgebridge-thin-vertical</code> valid</span></li>
+            </ul>
+            <p class="small">live browser/model/api proof still requires running smoke with a brave key and webgpu-capable browser.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter alt" id="constraints">
+        <div class="wrap">
+          <p class="eyebrow">constraints</p>
+          <h2>constrained design, <span class="ink-2">by construction.</span></h2>
+          <p class="section-lede">the implementation follows constrained-todo engineering discipline and scandinavian visual restraint: fewer states, clearer boundaries, quieter surfaces.</p>
+          <div class="constraint-grid">
+            <article class="constraint">
+              <h3>explicit state machine</h3>
+              <p><code>idle → probing → loading_model → ready → inferring/calling_tool → error</code>. no contradictory booleans.</p>
+            </article>
+            <article class="constraint">
+              <h3>pure domain, ports at edges</h3>
+              <p>tool-call parsing, query validation, and observation budgeting are pure functions; webllm and relay sit behind adapters.</p>
+            </article>
+            <article class="constraint">
+              <h3>tokens and accessibility</h3>
+              <p>visual values come from css custom properties. controls are keyboard reachable, labeled, focus-visible, and announced with live status.</p>
+            </article>
+            <article class="constraint">
+              <h3>honest proof boundary</h3>
+              <p>webgpu is preferred, wasm is allowed. cost-cut claims are deferred until workload evidence exists.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter" id="build">
+        <div class="wrap build-grid">
+          <div>
+            <p class="eyebrow">build now</p>
+            <h2>run the thin vertical.</h2>
+            <p class="section-lede">the repo contains specs, sdk, relay, smoke app, and this landing page. the smoke proof requires a browser and a brave api key.</p>
+            <div class="actions">
+              <a class="btn primary" href="https://github.com/stussysenik/edge-bridge-internet-access" target="_blank" rel="noreferrer noopener">view repository</a>
+            </div>
+          </div>
+          <div class="code-card">
+            <h3>quick start</h3>
+            <pre><code>pnpm install
+cp apps/relay/.dev.vars.example apps/relay/.dev.vars
+# set BRAVE_API_KEY
+
+pnpm dev:relay
+pnpm dev:smoke
+pnpm dev:landing</code></pre>
+            <p class="small">smoke: <code>http://localhost:5173</code> · relay: <code>http://localhost:8787</code> · landing: <code>http://localhost:4321</code></p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-row">
+        <p>edgebridge thin vertical</p>
+        <p class="small">specs-first · constrained-todo · scandinavian design</p>
+      </div>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

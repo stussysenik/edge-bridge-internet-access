@@ -11,6 +11,7 @@
     "typecheck": "pnpm -r --if-present run typecheck",
     "lint": "pnpm -r --if-present run lint",
     "dev:relay": "pnpm --filter @edgebridge/relay dev",
-    "dev:smoke": "pnpm --filter @edgebridge/smoke dev"
+    "dev:smoke": "pnpm --filter @edgebridge/smoke dev",
+    "dev:landing": "pnpm --filter @edgebridge/landing dev"
   }
 }
