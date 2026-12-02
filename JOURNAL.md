@@ -13,3 +13,12 @@
 - **Did**: Added `openspec/changes/edgebridge-thin-vertical/` with `.openspec.yaml`, `proposal.md`, `design.md`, `tasks.md`, `decision-log.md`, and 3 delta specs (`browser-runtime`, `edge-relay`, `smoke-surface`).
 - **Verification**: `openspec status --change edgebridge-thin-vertical` → 4/4 complete; `openspec validate edgebridge-thin-vertical` → valid.
 - **Blocked**: Phase B smoke artifact/code pending explicit owner approval.
+
+## 2026-12-02 — Phase B scaffold/build
+
+- **Did**: Scaffolded pnpm workspace (`packages/sdk`, `apps/relay`, `apps/smoke`), strict TS base, gitignore, env examples, README.
+- **SDK**: Added `RuntimeState` machine, pure domain (`parseToolCall`, `budgetSearchResults`, `validateSearchQuery`, messages), ports (`InferencePort`, `RelayPort`), adapters (`WebLlmAdapter` webgpu-preferred/wasm-fallback, `HttpRelayAdapter`), runtime orchestration. Unit tests: 6 passing.
+- **Relay**: Added Hono/Cloudflare Worker `POST/OPTIONS /v1/tools/search`, CORS, pure query validation, `SearchPort` + `BraveSearchAdapter` default, normalized 400/502 errors. Tests: 3 passing.
+- **Smoke**: Added token-only/lowercase/accessible Vite smoke UI with live telemetry (backend/cache/model/tool/total/tok/s/sources). Build passes; JS chunk large due WebLLM.
+- **Verification**: `pnpm -r --if-present run typecheck` pass; `sdk` 6 tests pass; `relay` 3 tests pass; `smoke` build pass; `pnpm -r --if-present run check` pass.
+- **Not proven here**: Real browser WebGPU/Wasm model download, Brave key live query, T480s tok/s, Playwright E2E. Requires local browser + API key run.
