@@ -170,6 +170,37 @@
               <li class="trace-empty">events will appear here.</li>
             </ol>
           </div>
+
+          <div class="live-data">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">real-time data sources</p>
+                <h3 class="live-title">live signals, no key needed.</h3>
+              </div>
+              <button id="refresh-live" class="btn ghost small-btn" type="button">refresh</button>
+            </div>
+            <p class="small live-lede">the same kind of live data the relay can feed the model. fetched now from public APIs.</p>
+            <div class="live-grid">
+              <article class="live-card">
+                <p class="cap-k">weather · open-meteo</p>
+                <h3 id="live-weather-title">Prague weather</h3>
+                <p class="live-value" id="live-weather-value">loading…</p>
+                <p class="small" id="live-weather-meta">source: open-meteo.com</p>
+              </article>
+              <article class="live-card">
+                <p class="cap-k">market · coingecko</p>
+                <h3 id="live-btc-title">Bitcoin</h3>
+                <p class="live-value" id="live-btc-value">loading…</p>
+                <p class="small" id="live-btc-meta">source: coingecko.com</p>
+              </article>
+              <article class="live-card">
+                <p class="cap-k">news · hacker news</p>
+                <h3 id="live-hn-title">Top story</h3>
+                <p class="live-value" id="live-hn-value">loading…</p>
+                <p class="small" id="live-hn-meta"><a id="live-hn-link" href="https://news.ycombinator.com" target="_blank" rel="noreferrer noopener">source: news.ycombinator.com</a></p>
+              </article>
+            </div>
+          </div>
         </div>
       </section>
 

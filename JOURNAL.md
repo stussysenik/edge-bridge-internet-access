@@ -50,3 +50,14 @@
 - **Perf/DX**: dynamic-imported SDK/webllm so the 6MB WebLLM chunk loads only on "load model"; local-only prompts work without relay, relay URL persisted in localStorage.
 - **Verification**: `pnpm -r --if-present run typecheck` pass; landing build pass (`vite build`, webllm chunk split). Deployed to Vercel prod https://edgebridge-senik.vercel.app (HTTP 200, new content live).
 - **Open**: live web-search path needs a deployed relay with `BRAVE_API_KEY` (relay URL configurable in demo); real WebGPU model-load proof depends on user's browser/hardware.
+
+## 2026-12-05 — Real-time sources and e2e proof
+
+- **Context**: Owner asked to connect real-time data sources, showcase what can be built, and end-to-end test with Chrome DevTools.
+- **Did**: Added `apps/relay/src/freeLiveAdapter.ts` (no-key real-time sources: Open-Meteo weather, CoinGecko prices, Wikipedia fallback) wired into relay when no `BRAVE_API_KEY` (`apps/relay/src/index.ts`). Added live-data cards on landing (weather/BTC/HN) fetched client-side from public APIs. Added relay tests (`apps/relay/test/freeLiveAdapter.test.ts`).
+- **E2E proof (Chrome DevTools MCP, local + deployed)**:
+  - Deployed page https://edgebridge-senik.vercel.app loads; WebGPU detected; 6-model catalog rendered; live data cards show real values (Prague -2°C fog / BTC $43,991 / HN top story).
+  - Browser model load: Qwen2.5 0.5B loaded on WebGPU to ready (100%) in deployed context.
+  - Local inference: prompt "explain in two sentences what webgpu is" / weather prompt returned answer with metrics (webgpu, 3373 ms total) (0.5B did not emit tool call; marked basic).
+  - Browser->relay->real-time: page fetched `POST http://localhost:8787/v1/tools/search` (CORS ok) and received real Open-Meteo weather for Prague (temperature -2°C, observed 2026-12-05T19:15, relayLatencyMs 723). Relay unit tests 5/5 pass.
+- **Open**: 0.5B tool-call compliance flaky (expected per catalog); 1.5B tool-path not fully captured in-browser this run (page reloaded during HMR). Relay not deployed to Cloudflare (wrangler unauthenticated). BRAVE_API_KEY still needed for full web search beyond free sources.

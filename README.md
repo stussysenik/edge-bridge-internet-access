@@ -13,7 +13,7 @@ edgebridge runs a small model in the browser (webgpu, wasm fallback). when a que
 ## layout
 
 - `packages/sdk` — runtime state machine + pure domain + webllm/http adapters
-- `apps/relay` — cloudflare worker search relay (`POST /v1/tools/search`)
+- `apps/relay` — cloudflare worker search relay (`POST /v1/tools/search`), Brave when keyed + free live sources (weather/crypto/wiki) with no key
 - `apps/smoke` — browser demo with telemetry
 - `apps/landing` — product page
 - `docs/roadmap.md` — bets, missing pieces, next slices
@@ -23,7 +23,7 @@ edgebridge runs a small model in the browser (webgpu, wasm fallback). when a que
 
 ```bash
 pnpm install
-cp apps/relay/.dev.vars.example apps/relay/.dev.vars # set BRAVE_API_KEY
+cp apps/relay/.dev.vars.example apps/relay/.dev.vars # optional: BRAVE_API_KEY (relay also serves free live weather/crypto/wiki without a key)
 pnpm dev:relay
 pnpm dev:smoke
 pnpm dev:landing

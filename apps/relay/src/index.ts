@@ -1,25 +1,24 @@
 import { BraveSearchAdapter } from "./braveSearchAdapter.js";
+import { FreeLiveAdapter } from "./freeLiveAdapter.js";
 import { createApp } from "./app.js";
-import type { SearchPort, SearchResult } from "./domain.js";
+import type { SearchPort } from "./domain.js";
 
 type WorkerEnv = {
   BRAVE_API_KEY?: string;
   SEARCH_PROVIDER?: string;
 };
 
-class EmptySearchAdapter implements SearchPort {
-  async search(): Promise<SearchResult[]> {
-    return [];
-  }
-}
-
 export default {
   fetch(request: Request, env: WorkerEnv): Response | Promise<Response> {
-    const provider = (env.SEARCH_PROVIDER ?? "brave").toLowerCase();
+    const provider = (env.SEARCH_PROVIDER ?? "auto").toLowerCase();
     const searchPort: SearchPort =
       provider === "brave" && env.BRAVE_API_KEY
         ? new BraveSearchAdapter(env.BRAVE_API_KEY)
-        : new EmptySearchAdapter();
+        : provider === "brave"
+          ? new FreeLiveAdapter()
+          : env.BRAVE_API_KEY
+            ? new BraveSearchAdapter(env.BRAVE_API_KEY)
+            : new FreeLiveAdapter();
 
     const app = createApp({ searchPort });
     return app.fetch(request);

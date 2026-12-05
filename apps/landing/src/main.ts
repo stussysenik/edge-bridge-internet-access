@@ -480,7 +480,7 @@ function wireSamples(): void {
 }
 
 function wireReveal(): void {
-  const targets = document.querySelectorAll<HTMLElement>(".step, .cap-card, .code-card, .visual-card, .panel");
+  const targets = document.querySelectorAll<HTMLElement>(".step, .cap-card, .code-card, .visual-card, .panel, .live-data");
   for (const el of targets) el.classList.add("reveal");
   const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!prefersReduced && "IntersectionObserver" in window) {
@@ -501,6 +501,70 @@ function wireReveal(): void {
   }
 }
 
+async function loadLiveData(): Promise<void> {
+  const weatherValue = document.querySelector<HTMLElement>("#live-weather-value");
+  const weatherMeta = document.querySelector<HTMLElement>("#live-weather-meta");
+  const btcValue = document.querySelector<HTMLElement>("#live-btc-value");
+  const btcMeta = document.querySelector<HTMLElement>("#live-btc-meta");
+  const hnValue = document.querySelector<HTMLElement>("#live-hn-value");
+  const hnLink = document.querySelector<HTMLAnchorElement>("#live-hn-link");
+
+  const weather = async () => {
+    if (!weatherValue) return;
+    try {
+      const geoRes = await fetch("https://geocoding-api.open-meteo.com/v1/search?name=Prague&count=1&language=en&format=json");
+      const geo = await geoRes.json() as { results?: Array<{ name: string; country?: string; latitude: number; longitude: number }> };
+      const place = geo.results?.[0];
+      if (!place) throw new Error("no location");
+      const wxRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=auto`);
+      const wx = await wxRes.json() as { current?: { temperature_2m?: number; apparent_temperature?: number; wind_speed_10m?: number; weather_code?: number; time?: string } };
+      const c = wx.current;
+      const codes: Record<number,string> = {0:"clear sky",1:"mainly clear",2:"partly cloudy",3:"overcast",45:"fog",48:"rime fog",51:"light drizzle",61:"light rain",63:"rain",71:"snow",80:"rain showers",95:"thunderstorm"};
+      const label = codes[c?.weather_code ?? -1] ?? "current conditions";
+      weatherValue.textContent = `${c?.temperature_2m ?? "?"}°C · ${label}`;
+      if (weatherMeta) weatherMeta.textContent = `feels ${c?.apparent_temperature ?? "?"}°C · wind ${c?.wind_speed_10m ?? "?"} km/h · ${c?.time ?? ""} · open-meteo`;
+    } catch {
+      weatherValue.textContent = "unavailable";
+      if (weatherMeta) weatherMeta.textContent = "could not fetch open-meteo";
+    }
+  };
+
+  const btc = async () => {
+    if (!btcValue) return;
+    try {
+      const res = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd&include_24hr_change=true");
+      const data = await res.json() as Record<string, { usd?: number; usd_24h_change?: number }>;
+      const b = data.bitcoin;
+      const e = data.ethereum;
+      const fmt = (n?: number) => n === undefined ? "?" : n.toLocaleString("en-US", { maximumFractionDigits: 0 });
+      const ch = (n?: number) => n === undefined ? "" : ` (${n >= 0 ? "+" : ""}${n.toFixed(2)}%)`;
+      btcValue.textContent = `BTC $${fmt(b?.usd)}${ch(b?.usd_24h_change)}`;
+      if (btcMeta) btcMeta.textContent = `ETH $${fmt(e?.usd)}${ch(e?.usd_24h_change)} · coingecko`;
+    } catch {
+      btcValue.textContent = "unavailable";
+      if (btcMeta) btcMeta.textContent = "could not fetch coingecko";
+    }
+  };
+
+  const hn = async () => {
+    if (!hnValue) return;
+    try {
+      const idsRes = await fetch("https://hacker-news.firebaseio.com/v0/topstories.json");
+      const ids = await idsRes.json() as number[];
+      const id = ids[0];
+      if (!id) throw new Error("no id");
+      const itemRes = await fetch(`https://hacker-news.firebaseio.com/v0/item/${id}.json`);
+      const item = await itemRes.json() as { title?: string; url?: string; score?: number; by?: string };
+      hnValue.textContent = item.title ?? "untitled";
+      if (hnLink) { hnLink.href = item.url ?? `https://news.ycombinator.com/item?id=${id}`; hnLink.textContent = `${item.score ?? 0} points · hacker news`; }
+    } catch {
+      hnValue.textContent = "unavailable";
+    }
+  };
+
+  await Promise.allSettled([weather(), btc(), hn()]);
+}
+
 function main(): void {
   renderModelSelect();
   renderModelTable();
@@ -516,6 +580,8 @@ function main(): void {
     setPill(relayPill, "relay: set url for live search");
     trace("no relay configured (local prompts still work)");
   }
+  void loadLiveData();
+  document.querySelector<HTMLButtonElement>("#refresh-live")?.addEventListener("click", () => { void loadLiveData(); trace("refreshed live data"); });
 
   modelSelect.addEventListener("change", () => {
     renderModelMeta();
