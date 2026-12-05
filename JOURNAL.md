@@ -42,3 +42,11 @@
 - **GitHub**: set repo description/homepage/topics on `stussysenik/edge-bridge-internet-access`.
 - **Verification**: `pnpm -r --if-present run typecheck` pass; `sdk` 6 tests + `relay` 3 tests pass; `landing` build pass; deployment HTTP 200.
 - **Open**: live browser+Brave smoke proof not captured in this session (needs running browser + `BRAVE_API_KEY`); relay not deployed to Cloudflare; npm publish/CI/streaming still missing.
+
+## 2026-12-05 — Interactive demo on landing
+
+- **Context**: Owner asked for a real interactive demo on the deployed site, with model list and capabilities, focused on what the web app + runtime can do.
+- **Did**: Rebuilt `apps/landing` into a product+demo page: in-browser WebLLM runtime (model load/init/ask), relay URL config, live trace, metrics, sources. Added curated model catalog (6 WebLLM models: Qwen 0.5B/1.5B, Llama 3.2 1B/3B, Phi-3.5 Mini, Gemma 2 2B) with size/context/tool-use/device guidance. Added capability grid and "what we can build next" slice.
+- **Perf/DX**: dynamic-imported SDK/webllm so the 6MB WebLLM chunk loads only on "load model"; local-only prompts work without relay, relay URL persisted in localStorage.
+- **Verification**: `pnpm -r --if-present run typecheck` pass; landing build pass (`vite build`, webllm chunk split). Deployed to Vercel prod https://edgebridge-senik.vercel.app (HTTP 200, new content live).
+- **Open**: live web-search path needs a deployed relay with `BRAVE_API_KEY` (relay URL configurable in demo); real WebGPU model-load proof depends on user's browser/hardware.

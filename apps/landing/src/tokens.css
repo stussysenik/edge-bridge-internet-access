@@ -1,16 +1,17 @@
 :root {
   --bg: #ffffff;
-  --bg-alt: rgb(0 0 0 / 4%);
+  --bg-alt: #f6f6f5;
   --surface: #ffffff;
-  --ink: #000000;
-  --ink-2: rgb(0 0 0 / 64%);
-  --ink-3: rgb(0 0 0 / 56%);
-  --line: rgb(0 0 0 / 10%);
-  --line-strong: rgb(0 0 0 / 18%);
-  --hover: rgb(0 0 0 / 5%);
-  --pressed: rgb(0 0 0 / 9%);
-  --focus: rgb(0 0 0 / 72%);
-  --danger: #7a2e2e;
+  --ink: #111110;
+  --ink-2: rgb(17 17 16 / 68%);
+  --ink-3: rgb(17 17 16 / 52%);
+  --line: rgb(17 17 16 / 12%);
+  --line-strong: rgb(17 17 16 / 22%);
+  --hover: rgb(17 17 16 / 5%);
+  --pressed: rgb(17 17 16 / 9%);
+  --focus: rgb(17 17 16 / 72%);
+  --danger: #8a3a2f;
+  --ok: #3f6a4a;
   --radius: 8px;
   --radius-sm: 6px;
   --space-1: 4px;
@@ -23,7 +24,8 @@
   --space-8: 64px;
   --space-9: 96px;
   --font-sans: "Inter Variable", "Inter", "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
-  --font-mono: "SF Mono", "Menlo", monospace;
+  --font-mono: "SF Mono", "Menlo", "Consolas", monospace;
+  --text-xs: 0.75rem;
   --text-sm: 0.8125rem;
   --text-md: 1rem;
   --text-lg: 1.125rem;
@@ -32,7 +34,6 @@
   --measure: 68ch;
   --shadow: 0 1px 0 rgb(0 0 0 / 3%);
 }
-
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
@@ -42,19 +43,25 @@ body {
   font-family: var(--font-sans);
   font-size: var(--text-md);
   line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
 }
 img, svg { display: block; max-width: 100%; height: auto; }
 a { color: var(--ink); text-decoration-color: rgb(0 0 0 / 28%); text-underline-offset: 3px; }
-button, input { font: inherit; }
-:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
+a:hover { text-decoration-color: rgb(0 0 0 / 70%); }
+pre, code { font-family: var(--font-mono); }
+pre {
+  margin: 0;
+  padding: var(--space-4);
+  background: #fbfbfa;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: auto;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  color: var(--ink-2);
 }
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
+code { font-size: 0.9em; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+::selection { background: rgb(0 0 0 / 10%); }
