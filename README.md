@@ -1,27 +1,23 @@
-# edgebridge thin vertical
+# edgebridge
 
-spec-first proof for local browser llm + edge web-search relay.
+local browser llm, live web search relay, visible proof.
 
-## what we are building
+edgebridge runs a small model in the browser (webgpu, wasm fallback). when a question needs live facts, the model emits a structured `web_search` tool call, a narrow edge relay fetches results with server-side keys, and the model answers with sources and telemetry.
 
-EdgeBridge is a thin vertical proof: a small browser-local llm handles normal language, but when a question needs live facts it emits a structured `web_search` tool call. The browser sends that call to a narrow edge relay, the relay fetches web results with server-side keys, and the model synthesizes a grounded answer with visible telemetry.
+## why
 
-The landing page breaks this down step by step with an animated flow diagram, proof matrix, constrained-todo/scandinavian constraints, and run commands.
-
-## what this proves
-
-- browser runtime state machine with webgpu-preferred / wasm-allowed fallback
-- structured tool-call parsing and context budgeting
-- cors-safe relay contract with provider-agnostic `SearchPort` (brave default)
-- minimal tokenized, accessible smoke ui with visible telemetry
+- **local-first inference.** tokens generate on-device. zero gpu bill, private by default.
+- **live when needed.** structured tool call -> edge relay -> grounded answer.
+- **honest by design.** backend, cache, load time, tool roundtrip, tok/s, and sources are visible. no unproven cost claims.
 
 ## layout
 
-- `openspec/changes/edgebridge-thin-vertical/` - spec, design, tasks, decision log, delta specs
-- `packages/sdk/` - runtime/domain/ports/adapters
-- `apps/relay/` - cloudflare worker search relay
-- `apps/smoke/` - vite smoke surface
-- `apps/landing/` - scandinavian explanatory landing page
+- `packages/sdk` — runtime state machine + pure domain + webllm/http adapters
+- `apps/relay` — cloudflare worker search relay (`POST /v1/tools/search`)
+- `apps/smoke` — browser demo with telemetry
+- `apps/landing` — product page
+- `docs/roadmap.md` — bets, missing pieces, next slices
+- `openspec/changes/edgebridge-thin-vertical/` — spec, design, tasks, decision log
 
 ## quick start
 
@@ -33,8 +29,22 @@ pnpm dev:smoke
 pnpm dev:landing
 ```
 
-smoke ui: `http://localhost:5173`  
-relay: `http://localhost:8787/v1/tools/search`
+smoke: `http://localhost:5173` · relay: `http://localhost:8787/v1/tools/search` · landing: `http://localhost:4321`
+
+## use the sdk
+
+```ts
+import { EdgeBridgeRuntime, HttpRelayAdapter, WebLlmAdapter } from "@edgebridge/sdk";
+
+const runtime = new EdgeBridgeRuntime(
+  { modelId: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC", relayUrl: "http://localhost:8787/v1/tools/search" },
+  { inference: new WebLlmAdapter("Qwen2.5-1.5B-Instruct-q4f16_1-MLC"), relay: new HttpRelayAdapter("http://localhost:8787/v1/tools/search") },
+);
+
+await runtime.init();
+const result = await runtime.ask("what is the current temperature in prague?");
+console.log(result.answer, result.sources, result.metrics);
+```
 
 ## checks
 
@@ -44,8 +54,15 @@ pnpm -r --if-present run test
 pnpm -r --if-present run build
 ```
 
-## verification notes
+## bets
 
-- relay contract: `curl -i -X OPTIONS http://localhost:8787/v1/tools/search -H "Origin: http://localhost:5173"`
-- live smoke requires browser WebGPU/Wasm support and model download; first run may be large.
-- no "90% cost cut" claim is asserted; this repo records measured vertical proof only.
+- inference belongs on the device; the network is for live facts.
+- structured tool calls beat prompt-stuffing.
+- a small ts edge stack (vite + hono + cloudflare) keeps the contract shared and deployable.
+- proof over pitch: measured telemetry, explicit fallback.
+
+see [`docs/roadmap.md`](docs/roadmap.md) for what's missing and the next slices.
+
+## status
+
+v0.1 thin vertical. typecheck/tests/build green. live browser+brave proof is the next manual gate (needs webgpu/wasm browser + `BRAVE_API_KEY`).

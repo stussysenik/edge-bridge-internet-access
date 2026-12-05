@@ -33,3 +33,12 @@
 
 - **Did**: Added `docs/minimum-good-demo.md` capturing PoC scope, gateway contrast, target UX, and narrative.
 - **Verification**: file written; git status/push pending.
+
+## 2026-12-05 — Product surface and deploy
+
+- **Context**: Owner asked to finish the idea, establish infrastructure/landing, define roadmap+bets, deploy landing to Vercel, and update GitHub description.
+- **Did**: Added `docs/roadmap.md` (bets, missing pieces, next slices). Rewrote `README.md` as product/DX entry. Expanded `apps/landing` with SDK DX and roadmap sections; made `apps/landing/tsconfig.json` standalone for isolated deploy. Built landing locally (`vite build` pass).
+- **Deployed**: Vercel production `https://edgebridge-senik.vercel.app` (prebuilt `apps/landing/dist`, project `edgebridge`).
+- **GitHub**: set repo description/homepage/topics on `stussysenik/edge-bridge-internet-access`.
+- **Verification**: `pnpm -r --if-present run typecheck` pass; `sdk` 6 tests + `relay` 3 tests pass; `landing` build pass; deployment HTTP 200.
+- **Open**: live browser+Brave smoke proof not captured in this session (needs running browser + `BRAVE_API_KEY`); relay not deployed to Cloudflare; npm publish/CI/streaming still missing.
