@@ -61,3 +61,9 @@
   - Local inference: prompt "explain in two sentences what webgpu is" / weather prompt returned answer with metrics (webgpu, 3373 ms total) (0.5B did not emit tool call; marked basic).
   - Browser->relay->real-time: page fetched `POST http://localhost:8787/v1/tools/search` (CORS ok) and received real Open-Meteo weather for Prague (temperature -2°C, observed 2026-12-05T19:15, relayLatencyMs 723). Relay unit tests 5/5 pass.
 - **Open**: 0.5B tool-call compliance flaky (expected per catalog); 1.5B tool-path not fully captured in-browser this run (page reloaded during HMR). Relay not deployed to Cloudflare (wrangler unauthenticated). BRAVE_API_KEY still needed for full web search beyond free sources.
+
+## 2026-12-05 — Docs sync and push
+
+- **Context**: Owner asked to push to remote and document everything in markdown.
+- **Did**: Updated `README.md` (live demo URL, real-time sources, current proven status). Updated `docs/roadmap.md` (what exists now, next slices including relay deploy). Added `docs/demo.md` (run steps, Chrome DevTools e2e proof, automated checks, known gaps, relay deploy command).
+- **Verification**: `git status` clean before commit; pushed `master` and confirmed `git ls-remote origin refs/heads/master` matches local HEAD.

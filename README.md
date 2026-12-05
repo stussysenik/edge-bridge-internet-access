@@ -2,6 +2,9 @@
 
 local browser llm, live web search relay, visible proof.
 
+- **live demo:** https://edgebridge-senik.vercel.app
+- **repo:** https://github.com/stussysenik/edge-bridge-internet-access
+
 edgebridge runs a small model in the browser (webgpu, wasm fallback). when a question needs live facts, the model emits a structured `web_search` tool call, a narrow edge relay fetches results with server-side keys, and the model answers with sources and telemetry.
 
 ## why
@@ -10,13 +13,20 @@ edgebridge runs a small model in the browser (webgpu, wasm fallback). when a que
 - **live when needed.** structured tool call -> edge relay -> grounded answer.
 - **honest by design.** backend, cache, load time, tool roundtrip, tok/s, and sources are visible. no unproven cost claims.
 
+## what's in the demo
+
+- in-browser model load/ask (WebLLM, WebGPU preferred, WASM fallback), model catalog (6 models), live trace, metrics, sources
+- real-time live signals (no key): Open-Meteo weather, CoinGecko prices, Hacker News top story
+- relay tool path (`POST /v1/tools/search`): Brave when `BRAVE_API_KEY` is set; free live fallback (Open-Meteo/CoinGecko/Wikipedia) when no key
+
 ## layout
 
 - `packages/sdk` — runtime state machine + pure domain + webllm/http adapters
-- `apps/relay` — cloudflare worker search relay (`POST /v1/tools/search`), Brave when keyed + free live sources (weather/crypto/wiki) with no key
-- `apps/smoke` — browser demo with telemetry
-- `apps/landing` — product page
+- `apps/relay` — cloudflare worker/hono search relay, Brave + no-key live fallback
+- `apps/landing` — deployed product + interactive demo (Vercel)
+- `apps/smoke` — local smoke demo
 - `docs/roadmap.md` — bets, missing pieces, next slices
+- `docs/demo.md` — e2e proof and how to run
 - `openspec/changes/edgebridge-thin-vertical/` — spec, design, tasks, decision log
 
 ## quick start
@@ -25,11 +35,10 @@ edgebridge runs a small model in the browser (webgpu, wasm fallback). when a que
 pnpm install
 cp apps/relay/.dev.vars.example apps/relay/.dev.vars # optional: BRAVE_API_KEY (relay also serves free live weather/crypto/wiki without a key)
 pnpm dev:relay
-pnpm dev:smoke
 pnpm dev:landing
 ```
 
-smoke: `http://localhost:5173` · relay: `http://localhost:8787/v1/tools/search` · landing: `http://localhost:4321`
+landing: `http://localhost:4321` · relay: `http://localhost:8787/v1/tools/search` · smoke: `pnpm dev:smoke` (`http://localhost:5173`)
 
 ## use the sdk
 
@@ -54,15 +63,11 @@ pnpm -r --if-present run test
 pnpm -r --if-present run build
 ```
 
-## bets
-
-- inference belongs on the device; the network is for live facts.
-- structured tool calls beat prompt-stuffing.
-- a small ts edge stack (vite + hono + cloudflare) keeps the contract shared and deployable.
-- proof over pitch: measured telemetry, explicit fallback.
-
-see [`docs/roadmap.md`](docs/roadmap.md) for what's missing and the next slices.
-
 ## status
 
-v0.1 thin vertical. typecheck/tests/build green. live browser+brave proof is the next manual gate (needs webgpu/wasm browser + `BRAVE_API_KEY`).
+v0.1 thin vertical (2026-12-05).
+
+- proven: typecheck + sdk tests (6/6) + relay tests (5/5) + builds green; Vercel landing deployed; Chrome DevTools e2e shows WebGPU model load/inference, live data cards (Open-Meteo/CoinGecko/HN), and browser→relay→Open-Meteo real-time result (`relayLatencyMs 723`, CORS ok)
+- not proven: 1.5B in-browser tool-call completion in this run (0.5B skipped tool), Cloudflare relay public deploy (wrangler unauthenticated), Brave-keyed full web search, npm publish, CI, streaming/cancel
+
+see [`docs/roadmap.md`](docs/roadmap.md) and [`docs/demo.md`](docs/demo.md).
