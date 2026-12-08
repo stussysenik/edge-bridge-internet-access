@@ -24,6 +24,7 @@ edgebridge runs a small model in the browser (webgpu, wasm fallback). when a que
 - `packages/sdk` — runtime state machine + pure domain + webllm/http adapters
 - `apps/relay` — cloudflare worker/hono search relay, Brave + no-key live fallback
 - `apps/landing` — deployed product + interactive demo (Vercel)
+- `apps/store` — experience shelf: small local-model products ("the model comes with them")
 - `apps/smoke` — local smoke demo
 - `docs/roadmap.md` — bets, missing pieces, next slices
 - `docs/demo.md` — e2e proof and how to run
@@ -36,9 +37,10 @@ pnpm install
 cp apps/relay/.dev.vars.example apps/relay/.dev.vars # optional: BRAVE_API_KEY (relay also serves free live weather/crypto/wiki without a key)
 pnpm dev:relay
 pnpm dev:landing
+pnpm dev:store
 ```
 
-landing: `http://localhost:4321` · relay: `http://localhost:8787/v1/tools/search` · smoke: `pnpm dev:smoke` (`http://localhost:5173`)
+landing: `http://localhost:4321` · store: `http://localhost:4322` · relay: `http://localhost:8787/v1/tools/search` · smoke: `pnpm dev:smoke` (`http://localhost:5173`)
 
 ## use the sdk
 

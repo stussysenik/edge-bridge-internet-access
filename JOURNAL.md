@@ -67,3 +67,11 @@
 - **Context**: Owner asked to push to remote and document everything in markdown.
 - **Did**: Updated `README.md` (live demo URL, real-time sources, current proven status). Updated `docs/roadmap.md` (what exists now, next slices including relay deploy). Added `docs/demo.md` (run steps, Chrome DevTools e2e proof, automated checks, known gaps, relay deploy command).
 - **Verification**: `git status` clean before commit; pushed `master` and confirmed `git ls-remote origin refs/heads/master` matches local HEAD.
+
+## 2026-12-08 — Store shelf: private doc Q&A
+
+- **Context**: Owner asked for a Lovable/v0-style product for useful AI-interface experiences, powered by baked-in local models, with a quick working demo of the storefront idea.
+- **Did**: New `apps/store` Vite app (`@edgebridge/store`, port 4322) reusing `@edgebridge/sdk` + `WebLlmAdapter`: experience shelf (one live unit, three "soon"), model select (Qwen 0.5B/1.5B), document paste, ask flow, cited passages, metrics. Retrieval in `apps/store/src/retrieval.ts` (paragraph chunks, stopword-filtered keyword ranking). Root script `dev:store`.
+- **E2E proof (Chrome DevTools MCP, localhost:4322)**: WebGPU available; Qwen 0.5B loaded on WebGPU (~31s); pasted 2,038-char sample lease; "can i keep a dog?" answered citing `[3] 5. Pets and smoking.` (load 31,012 ms, answer 3,548 ms); Qwen 1.5B loaded (~82s); compound question "can i keep a dog, and what happens if i'm late with rent?" retrieved `[2]`/`[1]` (missed pets) and answered "you don't know." (answer 2,550 ms).
+- **Verification**: `pnpm --filter @edgebridge/store run typecheck && build` pass; webllm split into its own lazy 6.1 MB chunk; README layout/ports synced.
+- **Open**: compound-question retrieval misses one topic; 1.5B answer quality weak on this prompt; tok/s metric renders "-" (not populated); two commits on `master` not pushed.
