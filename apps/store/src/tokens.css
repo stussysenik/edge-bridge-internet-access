@@ -1,0 +1,55 @@
+:root {
+  --bg: #ffffff;
+  --bg-alt: #f6f6f5;
+  --surface: #ffffff;
+  --ink: #111110;
+  --ink-2: rgb(17 17 16 / 68%);
+  --ink-3: rgb(17 17 16 / 52%);
+  --line: rgb(17 17 16 / 12%);
+  --line-strong: rgb(17 17 16 / 22%);
+  --hover: rgb(17 17 16 / 5%);
+  --pressed: rgb(17 17 16 / 9%);
+  --focus: rgb(17 17 16 / 72%);
+  --danger: #8a3a2f;
+  --ok: #3f6a4a;
+  --radius: 8px;
+  --radius-sm: 6px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --font-sans: "Inter Variable", "Inter", "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
+  --font-mono: "SF Mono", "Menlo", "Consolas", monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: clamp(2rem, 4.8vw, 3.5rem);
+  --text-h2: clamp(1.5rem, 2.6vw, 2.25rem);
+  --measure: 68ch;
+  --shadow: 0 1px 0 rgb(0 0 0 / 3%);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+img, svg { display: block; max-width: 100%; height: auto; }
+a { color: var(--ink); text-decoration-color: rgb(0 0 0 / 28%); text-underline-offset: 3px; }
+a:hover { text-decoration-color: rgb(0 0 0 / 70%); }
+pre, code { font-family: var(--font-mono); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+::selection { background: rgb(0 0 0 / 10%); }

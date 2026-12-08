@@ -12,6 +12,7 @@
     "lint": "pnpm -r --if-present run lint",
     "dev:relay": "pnpm --filter @edgebridge/relay dev",
     "dev:smoke": "pnpm --filter @edgebridge/smoke dev",
-    "dev:landing": "pnpm --filter @edgebridge/landing dev"
+    "dev:landing": "pnpm --filter @edgebridge/landing dev",
+    "dev:store": "pnpm --filter @edgebridge/store dev"
   }
 }

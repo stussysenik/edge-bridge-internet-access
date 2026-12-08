@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>edgebridge store — useful ai experiences, model included</title>
+    <meta name="description" content="Small AI experiences that run the model in your browser. No API key, no per-token bill, nothing you paste leaves the tab." />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">skip to content</a>
+    <header class="site-header">
+      <div class="wrap nav-row">
+        <a class="brand" href="#top" aria-label="edgebridge store home">
+          <span class="brand-mark" aria-hidden="true">eb</span>
+          <span>edgebridge store</span>
+        </a>
+        <span class="pill" id="env-pill">webgpu: checking</span>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="wrap intro" id="top">
+        <h1>useful ai experiences.<br /><span class="ink-2">the model comes with them.</span></h1>
+        <p class="lede">
+          Each experience is a complete little product: interface, prompts, and a small model that runs in
+          your browser. No api key, no per-token bill, and nothing you paste leaves this tab.
+        </p>
+      </section>
+
+      <section class="wrap shelf" aria-labelledby="shelf-title">
+        <h2 id="shelf-title">experiences</h2>
+        <ol class="shelf-list">
+          <li class="shelf-row">
+            <div class="shelf-main">
+              <p class="row-title">private doc q&amp;a <span class="tag good">open</span></p>
+              <p class="row-desc">Paste a contract, article or notes. Ask questions. Answers cite the passages they came from.</p>
+              <p class="row-meta">local 0.5b–1.5b · webgpu / wasm · no key · free</p>
+            </div>
+            <a class="btn" href="#experience">open</a>
+          </li>
+          <li class="shelf-row soon">
+            <div class="shelf-main">
+              <p class="row-title">live facts chat</p>
+              <p class="row-desc">Ask about today. The model calls the edge relay only when a live fact is needed.</p>
+              <p class="row-meta">local model + edge relay</p>
+            </div>
+            <span class="soon-label">soon</span>
+          </li>
+          <li class="shelf-row soon">
+            <div class="shelf-main">
+              <p class="row-title">meeting notes → actions</p>
+              <p class="row-desc">Turn a transcript into decisions, owners and follow-ups without uploading the call.</p>
+              <p class="row-meta">local model · structured output</p>
+            </div>
+            <span class="soon-label">soon</span>
+          </li>
+        </ol>
+      </section>
+
+      <section class="wrap experience" id="experience" aria-labelledby="exp-title">
+        <div class="exp-head">
+          <div>
+            <h2 id="exp-title">private doc q&amp;a</h2>
+            <p class="row-meta">
+              model
+              <select id="model-select" aria-label="model"></select>
+              <span id="model-note" class="muted"></span>
+            </p>
+          </div>
+          <div class="exp-controls">
+            <button id="load-btn" class="btn primary" type="button">load model</button>
+            <span class="pill" id="backend-pill">backend: unknown</span>
+          </div>
+        </div>
+
+        <div class="status-row">
+          <p id="status" role="status">model not loaded. the first load downloads the weights once, then the browser caches them.</p>
+          <div class="progress" aria-hidden="true"><div id="progress-fill"></div></div>
+        </div>
+
+        <div class="workspace">
+          <div class="pane">
+            <div class="pane-head">
+              <label for="doc">document</label>
+              <span id="doc-count" class="mono muted">0 chars</span>
+            </div>
+            <textarea id="doc" spellcheck="false" placeholder="paste any text: a lease, an article, meeting notes…"></textarea>
+            <div class="pane-foot">
+              <button id="sample-btn" class="btn" type="button">load sample lease</button>
+            </div>
+          </div>
+
+          <div class="pane">
+            <div class="pane-head"><label for="question">question</label></div>
+            <div class="ask-row">
+              <input id="question" type="text" placeholder="can i keep a dog?" autocomplete="off" />
+              <button id="ask-btn" class="btn primary" type="button" disabled>ask</button>
+            </div>
+            <div id="answer" class="answer" aria-live="polite">no answer yet.</div>
+            <div class="passages">
+              <p class="mini-label">passages sent to the model</p>
+              <ol id="passages"></ol>
+            </div>
+            <dl id="metrics" class="metrics"></dl>
+          </div>
+        </div>
+
+        <p class="footnote">
+          inference runs in this tab. the document is never uploaded. the first load downloads the model once
+          from the webllm cdn and the browser caches it.
+        </p>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
